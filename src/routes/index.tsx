@@ -2,8 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowRight, ArrowUpRight, Check, ChevronRight, CircleCheck, FileText, Headphones, Layers3, Menu, MessageCircle, Package, ReceiptText, RotateCcw, Send, ShoppingBag, Users, Wallet, X } from "lucide-react";
 import "../jungle.css";
-import "../jungle-motion.css";
-import "../jungle-axnix.css";
 
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [
@@ -30,6 +28,23 @@ const benefits = [
 ];
 function Logo() { return <a className="j-logo" href="#inicio" aria-label="Jungle ERP, início"><b>J</b><span>ungle</span><small>ERP</small></a>; }
 function CTA({ dark = false, children = "Ver o funil funcionando" }: { dark?: boolean; children?: string }) { return <a className={"j-cta" + (dark ? " j-cta-dark" : "")} href="#contato">{children}<ArrowRight size={18}/></a>; }
+function HeroScene() {
+  const [step, setStep] = useState(0);
+  useEffect(() => { const timer = window.setInterval(() => setStep(v => (v + 1) % 4), 3000); return () => window.clearInterval(timer); }, []);
+  return <div className="j-hero-scene" aria-label="Ilustração: uma conversa se transforma em oportunidade de venda">
+    <div className="j-big-j" aria-hidden="true">J</div>
+    <div className="j-chat j-float-card">
+      <div className="j-person"><span>C</span><div><b>Clara Lima</b><small>ATENDIMENTO</small></div><i/></div>
+      <p className="j-bubble">Você tem o plano para empresas?</p>
+      <p className={"j-bubble j-bubble-out" + (step >= 1 ? " j-shown" : "")}>Tenho! Vou preparar a proposta.</p>
+      <div className={"j-chat-action" + (step >= 2 ? " j-shown" : "")}><span>•••</span><strong>Criar venda →</strong></div>
+    </div>
+    <div className={"j-deal j-float-card" + (step === 3 ? " j-deal-active" : "")}>
+      <small>OPORTUNIDADE</small><b>Plano empresarial</b><span>Proposta enviada</span><hr/><small>PRÓXIMO PASSO</small><p>Retomar a conversa <ChevronRight size={14}/></p>
+    </div>
+    <span className="j-illustration">ILUSTRAÇÃO · DADOS FICTÍCIOS</span>
+  </div>;
+}
 function PainCard({ value, index }: { value: typeof problems[number]; index: number }) {
   const [flipped, setFlipped] = useState(false);
   const Icon = value.icon;
@@ -92,35 +107,16 @@ function LeadForm() {
     <fieldset><legend>O que a empresa vende</legend><div className="j-chips">{["Produtos","Serviços","Planos"].map(item => <button key={item} type="button" className={products.includes(item) ? "selected" : ""} onClick={() => toggle(item)} aria-pressed={products.includes(item)}>{item}</button>)}</div></fieldset>
     </div><button type="submit" className="j-cta j-form-submit" disabled={state === "loading"}>{state === "loading" ? "Enviando..." : "Falar com a equipe"} <ArrowRight size={18}/></button><p className="j-consent">Ao enviar, você autoriza o contato da Jungle ERP pelos dados informados.</p>{state === "error" && <p className="j-form-error" role="alert">{message}</p>}</form>}</div>;
 }
-function usePageMotion() {
-  useEffect(() => {
-    const root=document.querySelector<HTMLElement>(".j-site"); if(!root)return;
-    const media=window.matchMedia("(prefers-reduced-motion: reduce)");
-    if(media.matches)return;
-    root.classList.add("j-motion-ready");
-    const targets=root.querySelectorAll<HTMLElement>("[data-reveal], .j-section-intro, .j-pain-card, .j-solution-grid > *, .j-modules > div, .j-step, .j-questions > div, .j-benefit-cards > article, .j-orbit, .j-contact-grid > *, .j-benefits-ending");
-    const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("j-in-view");observer.unobserve(entry.target);}}),{threshold:0.08});
-    targets.forEach((el,i)=>{el.classList.add("j-reveal");el.style.setProperty("--delay",String((i%4)*85)+"ms");observer.observe(el);});
-    let raf=0;
-    const update=()=>{raf=0;const rect=root.getBoundingClientRect();const max=Math.max(1,root.scrollHeight-window.innerHeight);root.style.setProperty("--scroll-progress",String(Math.min(1,Math.max(0,-rect.top/max))));const hero=root.querySelector<HTMLElement>(".j-hero-scene");if(hero)hero.style.setProperty("--parallax",String(Math.min(75,Math.max(0,-rect.top*.12)))+"px");};
-    const scroll=()=>{if(!raf)raf=requestAnimationFrame(update);};
-    const pointer=(e:PointerEvent)=>{if(e.pointerType!=="mouse")return;const el=(e.target as HTMLElement).closest<HTMLElement>(".j-hero-scene,.j-product-frame,.j-step");if(!el)return;const r=el.getBoundingClientRect();el.style.setProperty("--mx",String((e.clientX-r.left)/r.width*100)+"%");el.style.setProperty("--my",String((e.clientY-r.top)/r.height*100)+"%");};
-    const focus=(e:MouseEvent)=>{const link=(e.target as HTMLElement).closest('a[href="#contato"]');if(!link)return;window.setTimeout(()=>document.querySelector<HTMLInputElement>("#contato input")?.focus({preventScroll:true}),550);};
-    window.addEventListener("scroll",scroll,{passive:true});root.addEventListener("pointermove",pointer);root.addEventListener("click",focus);update();
-    return()=>{observer.disconnect();window.removeEventListener("scroll",scroll);root.removeEventListener("pointermove",pointer);root.removeEventListener("click",focus);cancelAnimationFrame(raf);root.classList.remove("j-motion-ready");targets.forEach(el=>el.classList.remove("j-reveal","j-in-view"));};
-  },[]);
-}
 function JungleLanding() {
   const [open,setOpen] = useState(false);
-  usePageMotion();
   return <div className="j-site" id="inicio"><a className="j-skip" href="#conteudo">Pular para o conteúdo</a><header className="j-header"><div className="j-wrap j-header-inner"><Logo/><nav className={open ? "j-nav open" : "j-nav"} aria-label="Navegação principal"><a href="#como-funciona" onClick={() => setOpen(false)}>Como funciona</a><a href="#solucao" onClick={() => setOpen(false)}>Para quem</a><a className="j-header-link" href="#contato" onClick={() => setOpen(false)}>Falar com a equipe <ArrowUpRight size={15}/></a></nav><button className="j-menu" type="button" aria-label={open ? "Fechar menu" : "Abrir menu"} aria-expanded={open} onClick={() => setOpen(v => !v)}>{open ? <X/> : <Menu/>}</button></div></header>
-    <main id="conteudo"><div className="j-scroll-progress" aria-hidden="true"/>
-    <section className="j-section j-hero"><div className="j-wrap j-hero-grid"><div className="j-hero-copy"><p className="j-eyebrow">JUNGLE ERP · PARA QUEM VENDE PRODUTOS, SERVIÇOS E PLANOS</p><h1>Da conversa ao fechamento,<br/><span>cada negociação à vista.</span></h1><p className="j-lede">Sua equipe atende, acompanha cada proposta e registra a venda. Depois, segue com contratos e financeiro.</p><div className="j-hero-actions"><CTA/><a className="j-secondary" href="#como-funciona">Ver como funciona <ArrowUpRight size={18}/></a></div><div className="j-hero-pills"><span><MessageCircle size={16}/> Atendimento e CRM</span><span><ShoppingBag size={16}/> Vendas e catálogo</span><span><ReceiptText size={16}/> Contratos e financeiro</span></div></div></div><div className="j-hero-art" aria-hidden="true"><div className="j-hero-orb j-hero-orb-a"/><div className="j-hero-orb j-hero-orb-b"/><div className="j-hero-ring"/><div className="j-hero-ring j-hero-ring-two"/><div className="j-hero-symbol">J</div><div className="j-hero-spark"/></div><div className="j-wrap j-hero-footer"><span>TODA VENDA COMEÇA COM UMA CONVERSA.</span><span>01 / 06</span></div></section>
-    <div className="j-thread" aria-hidden="true"><div className="j-thread-track">{["Conversa","Proposta","Venda","Contrato","Recebimento"].map((label,i)=><div key={label}><i/><small>{String(i+1).padStart(2,"0")} / {label}</small></div>)}</div></div>
-    <section className="j-section j-problem" id="problema"><div className="j-wrap"><div className="j-section-intro j-intro-split"><div><p className="j-eyebrow">02 / O QUE FICA PARA TRÁS</p><h2>Enviou a proposta. <em>Quem retoma a conversa?</em></h2></div><p>Quando cada etapa fica num lugar, a venda se perde no meio. Toque nos cartões para ver a resposta da Jungle ERP.</p></div><div className="j-pain-grid j-bento">{problems.map((p,i) => <PainCard key={p.title} value={p} index={i}/>)}</div><div className="j-section-ending"><span><Check size={17}/> Da conversa à venda, sem perder o contexto.</span><CTA dark/></div></div></section>
+    <main id="conteudo">
+    <section className="j-section j-hero"><div className="j-wrap j-hero-grid"><div className="j-hero-copy"><p className="j-eyebrow">JUNGLE ERP · PARA QUEM VENDE PRODUTOS, SERVIÇOS E PLANOS</p><h1>Da conversa ao fechamento, <span>cada negociação à vista.</span></h1><p className="j-lede">Sua equipe atende, acompanha cada proposta e registra a venda. Depois, segue com contratos e financeiro.</p><div className="j-hero-actions"><CTA/><a className="j-secondary" href="#como-funciona">Ver como funciona <ArrowUpRight size={18}/></a></div><div className="j-hero-pills"><span><MessageCircle size={16}/> Atendimento e CRM</span><span><ShoppingBag size={16}/> Vendas e catálogo</span><span><ReceiptText size={16}/> Contratos e financeiro</span></div></div><HeroScene/></div><div className="j-wrap j-hero-footer"><span>TODA VENDA COMEÇA COM UMA CONVERSA.</span><span>01 / 06</span></div></section>
+    <div className="j-thread" aria-hidden="true"><small>CONVERSA</small><span><i/><i/><i/><i/><i/></span><small>RECEBIMENTO</small></div>
+    <section className="j-section j-problem" id="problema"><div className="j-wrap"><div className="j-section-intro j-intro-split"><div><p className="j-eyebrow">02 / O QUE FICA PARA TRÁS</p><h2>Enviou a proposta. <em>Quem retoma a conversa?</em></h2></div><p>Quando cada etapa fica num lugar, a venda se perde no meio. Toque nos cartões para ver a resposta da Jungle ERP.</p></div><div className="j-pain-grid">{problems.map((p,i) => <PainCard key={p.title} value={p} index={i}/>)}</div><div className="j-section-ending"><span><Check size={17}/> Da conversa à venda, sem perder o contexto.</span><CTA dark/></div></div></section>
     <Solution/>
-    <section className="j-section j-how" id="como-funciona"><div className="j-wrap"><div className="j-section-intro j-intro-center"><p className="j-eyebrow">04 / DA CONVERSA À VENDA</p><h2>Da conversa à venda <em>em três passos.</em></h2><p>Um caminho simples para sua equipe acompanhar cada negociação.</p></div><div className="j-steps j-flow-steps"><Step number={1} title="Atenda com contexto" description="A conversa mantém o cliente em contexto, com o histórico à mão."/><Step number={2} title="Acompanhe no funil" description="Veja em que etapa está cada oportunidade e combine o próximo contato."/><Step number={3} title="Registre e siga" description="Registre a venda e dê sequência a contratos e ao financeiro."/></div><div className="j-questions"><div><span>?</span><p><b>Como registro uma venda?</b><small>Na tela de atendimento, a ação principal leva ao registro da venda.</small></p></div><div><span>?</span><p><b>É só um CRM?</b><small>Não. Reúne atendimento, CRM, vendas, catálogo, contratos e financeiro.</small></p></div></div><div className="j-centered-cta j-how-ending"><CTA dark/></div></div></section>
-    <section className="j-section j-benefits" id="diferenciais"><div className="j-wrap j-benefits-grid"><div><p className="j-eyebrow">05 / POR QUE A JUNGLE ERP</p><h2>Uma venda acompanhada <em>do primeiro contato ao financeiro.</em></h2><p className="j-lede">Tudo o que a equipe precisa para vender e acompanhar o que foi vendido.</p><div className="j-benefit-cards j-benefits-cards">{benefits.map(x => <article key={x.title}><x.icon size={21}/><h3>{x.title}</h3><p>{x.text}</p></article>)}</div></div><Orbit/></div><div className="j-wrap j-benefits-ending"><div><b>Toda venda começa com uma conversa.</b><p>Para empresas que vendem produtos, serviços e planos.</p></div><CTA/></div></section>
+    <section className="j-section j-how" id="como-funciona"><div className="j-wrap"><div className="j-section-intro j-intro-center"><p className="j-eyebrow">04 / DA CONVERSA À VENDA</p><h2>Da conversa à venda <em>em três passos.</em></h2><p>Um caminho simples para sua equipe acompanhar cada negociação.</p></div><div className="j-steps"><Step number={1} title="Atenda com contexto" description="A conversa mantém o cliente em contexto, com o histórico à mão."/><Step number={2} title="Acompanhe no funil" description="Veja em que etapa está cada oportunidade e combine o próximo contato."/><Step number={3} title="Registre e siga" description="Registre a venda e dê sequência a contratos e ao financeiro."/></div><div className="j-questions"><div><span>?</span><p><b>Como registro uma venda?</b><small>Na tela de atendimento, a ação principal leva ao registro da venda.</small></p></div><div><span>?</span><p><b>É só um CRM?</b><small>Não. Reúne atendimento, CRM, vendas, catálogo, contratos e financeiro.</small></p></div></div><div className="j-centered-cta"><CTA dark/></div></div></section>
+    <section className="j-section j-benefits" id="diferenciais"><div className="j-wrap j-benefits-grid"><div><p className="j-eyebrow">05 / POR QUE A JUNGLE ERP</p><h2>Uma venda acompanhada <em>do primeiro contato ao financeiro.</em></h2><p className="j-lede">Tudo o que a equipe precisa para vender e acompanhar o que foi vendido.</p><div className="j-benefit-cards">{benefits.map(x => <article key={x.title}><x.icon size={21}/><h3>{x.title}</h3><p>{x.text}</p></article>)}</div></div><Orbit/></div><div className="j-wrap j-benefits-ending"><div><b>Toda venda começa com uma conversa.</b><p>Para empresas que vendem produtos, serviços e planos.</p></div><CTA/></div></section>
     <section className="j-section j-contact" id="contato"><div className="j-wrap j-contact-grid"><div className="j-contact-copy"><p className="j-eyebrow">06 / FALE COM A EQUIPE</p><h2>Veja o funil da Jungle ERP <em>com a nossa equipe.</em></h2><p className="j-lede">Deixe seus dados e a equipe da Jungle ERP fala com você.</p><div className="j-contact-points"><span><Check size={16}/> Atendimento e CRM</span><span><Check size={16}/> Vendas e catálogo</span><span><Check size={16}/> Contratos e financeiro</span></div></div><LeadForm/></div></section>
     </main><footer className="j-footer"><div className="j-wrap"><Logo/><span>Atendimento, CRM e vendas para empresas de produtos e serviços.</span><small>© 2026 JUNGLE ERP</small></div></footer>
   </div>;
